@@ -48,10 +48,17 @@ function withBlockStorePackage(config) {
       );
     }
     if (!contents.includes('MPBlockStorePackage()')) {
-      contents = contents.replace(
-        /(PackageList\(this\)\.packages\.apply\s*\{)/,
-        '$1\n              add(MPBlockStorePackage())'
-      );
+      if (contents.includes('PackageList(this).packages.apply')) {
+        contents = contents.replace(
+          /(PackageList\(this\)\.packages\.apply\s*\{)/,
+          '$1\n              add(MPBlockStorePackage())'
+        );
+      } else {
+        contents = contents.replace(
+          /(\s*return packages\b)/,
+          '\n            packages.add(MPBlockStorePackage())$1'
+        );
+      }
     }
     cfg.modResults.contents = contents;
     return cfg;
