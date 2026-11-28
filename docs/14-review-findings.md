@@ -20,18 +20,18 @@ Five reviewers read the docs and code: a Product Owner, a Security officer, a Pr
 | Missing build pieces | Added `expo-build-properties`, `index.ts`, `google-services.json.example` |
 | Scary words for new users | Screens say "Spending spikes", "Savings shield", "Emergency Passkey" |
 | Accidental currency change | Header dropdown now asks for confirmation |
+| Block Store module needed manual linking | Automated via Expo config plugin (`plugins/withBlockStore.js`) |
+| No foreground inactivity lock | Added 2-minute foreground touch-inactivity timer (`src/security/deviceGuard.ts`, `src/App.tsx`) |
+| Auto-fill for investments had no history | Added `repo.investmentHistory()` and wired into `store.ts` suggestions |
+| 0-decimal currencies (e.g. JPY) distorted 100× | `formatMoney` now always divides by canonical scale `100` (`src/domain/money.ts`) |
 
 ## Still open (honest list)
 
 | Item | Why it matters | Plan |
 |---|---|---|
 | The PIN is an app-level gate, not tied to the key | A rooted phone could read the key | Require device authentication for key use |
-| No foreground inactivity lock | Auto-lock works only after leaving the app | Add a touch timer |
 | No root check | Rooted phones are outside our protection | Play Integrity API |
-| Block Store module needs manual linking | `expo prebuild --clean` removes native edits | Turn it into an Expo config plugin |
 | Cloud copy is one blob under about 1 MiB | Very long history will not fit | Split into chunks |
-| Auto-fill for investments has no history yet | Only expense categories get suggestions today | Record investment payments per month |
-| Currency with different decimals (for example JPY) | Stored amounts are whole minor units | Normalise on switch |
 | Privacy policy, grievance contact and deletion web page | Needed before the Play Store listing | Publish before launch |
 | Monetisation | None decided | Decide after the MVP result |
 

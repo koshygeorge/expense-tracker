@@ -66,7 +66,7 @@ flowchart LR
 2. Add your debug and release **SHA-1** fingerprints in Firebase project settings (needed for Google sign-in).
 3. Download `google-services.json` into the project root (copy [google-services.json.example](google-services.json.example) for the shape). It is git-ignored.
 4. Put your **Web client ID** into `GOOGLE_WEB_CLIENT_ID` in [src/App.tsx](src/App.tsx).
-5. **Block Store:** after `expo prebuild`, copy [native/android/MPBlockStoreModule.kt](native/android/MPBlockStoreModule.kt) into `android/app/src/main/java/com/moneypulse/app/blockstore/`, register `MPBlockStorePackage()` in `MainApplication.kt`, and add `implementation("com.google.android.gms:play-services-auth-blockstore:16.4.0")` to `android/app/build.gradle`. Re-do this after `prebuild --clean` (a config plugin is planned).
+5. **Block Store:** handled automatically during `npx expo prebuild -p android` by [plugins/withBlockStore.js](plugins/withBlockStore.js) (copies [native/android/MPBlockStoreModule.kt](native/android/MPBlockStoreModule.kt), registers `MPBlockStorePackage`, and adds the Play Services Block Store Gradle dependency).
 
 ### Quick start
 ```bash

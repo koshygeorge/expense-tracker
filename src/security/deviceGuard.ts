@@ -27,3 +27,17 @@ export function watchAutoLock(onLock: () => void): () => void {
   });
   return () => sub.remove();
 }
+
+/** Foreground inactivity timer: locks the app if no touch occurs for timeoutMs. */
+export function createInactivityWatcher(onLock: () => void, timeoutMs = AUTO_LOCK_MS): { touch: () => void; stop: () => void } {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const stop = (): void => {
+    if (timer !== null) { clearTimeout(timer); timer = null; }
+  };
+  const touch = (): void => {
+    stop();
+    timer = setTimeout(onLock, timeoutMs);
+  };
+  touch();
+  return { touch, stop };
+}

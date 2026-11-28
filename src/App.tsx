@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -6,7 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { colors } from './theme/theme';
 import { useStore } from './state/store';
 import { configureGoogle } from './sync/cloudSync';
-import { enableScreenProtection, watchAutoLock } from './security/deviceGuard';
+import { createInactivityWatcher, enableScreenProtection, watchAutoLock } from './security/deviceGuard';
 import { RecoveryCodeScreen, UnlockScreen, WelcomeScreen } from './screens/AuthScreens';
 import { HomeScreen, InsightsScreen, PlanScreen, SettingsScreen, SpendScreen } from './screens/MainScreens';
 
@@ -20,12 +20,25 @@ const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.
 
 export default function App() {
   const { phase, boot, lockApp } = useStore();
+  const touchRef = useRef<() => void>(() => undefined);
+
   useEffect(() => {
     configureGoogle(GOOGLE_WEB_CLIENT_ID);
     void enableScreenProtection(); // blocks screenshots and hides content in the app switcher
     void boot();
   }, [boot]);
-  useEffect(() => (phase === 'ready' ? watchAutoLock(lockApp) : undefined), [phase, lockApp]);
+
+  useEffect(() => {
+    if (phase !== 'ready') return undefined;
+    const stopBg = watchAutoLock(lockApp);
+    const fg = createInactivityWatcher(lockApp);
+    touchRef.current = fg.touch;
+    return () => {
+      stopBg();
+      fg.stop();
+      touchRef.current = () => undefined;
+    };
+  }, [phase, lockApp]);
 
   let body: React.ReactNode;
   if (phase === 'loading') body = <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: 'center' }}><ActivityIndicator color={colors.mint} size="large" /></View>;
@@ -44,5 +57,11 @@ export default function App() {
       </Tab.Navigator>
     </NavigationContainer>
   );
-  return <SafeAreaProvider>{body}</SafeAreaProvider>;
+  return (
+    <SafeAreaProvider>
+      <View style={{ flex: 1 }} onStartShouldSetResponderCapture={() => { touchRef.current(); return false; }}>
+        {body}
+      </View>
+    </SafeAreaProvider>
+  );
 }

@@ -36,6 +36,16 @@ export const repo = {
     }
     return out;
   },
+  investmentHistory: (): Record<string, number[]> => {
+    const out: Record<string, number[]> = {};
+    const q = `SELECT c.id id, p.month month, c.amount amount
+               FROM payments p JOIN commitments c ON p.commitment_id = c.id
+               WHERE c.kind = 'INVESTMENT' ORDER BY p.month`;
+    for (const r of rows(q)) {
+      (out[`INV:${r.id as string}`] ??= []).push(r.amount as number);
+    }
+    return out;
+  },
 
   charity: (m: MonthKey): Charity =>
     (rows('SELECT * FROM charity WHERE month=?', [m])[0] as unknown as Charity) ?? { month: m, planned: 0, given: 0 },

@@ -79,10 +79,15 @@ export const useStore = create<State>((set, get) => {
       left: delta.left, threshold: settings.thresholdMinor, commitments, payments, month, today: new Date().getDate(),
     });
     const history = repo.categoryHistory();
+    const invHistory = repo.investmentHistory();
     const suggestions: Record<string, number> = {};
     for (const [k, v] of Object.entries(history)) {
       const s = suggestAutofill(k, v.slice(0, -1)); // history before the current month
       if (s !== null && (history[k]?.length ?? 0) >= 1 && !expenses.some(e => e.category === k)) suggestions[k] = s;
+    }
+    for (const [k, v] of Object.entries(invHistory)) {
+      const s = suggestAutofill(k, v);
+      if (s !== null) suggestions[k] = s;
     }
     set({ settings, month, income, commitments, payments, expenses, charity, lock, delta, alerts,
       bleed: findBleedPoints(history), suggestions });

@@ -3,7 +3,7 @@ import { suggestAutofill } from './trends';
 import { findBleedPoints } from './bleed';
 import { nextLockState, isCommitmentActionAllowed } from './lock';
 import { evaluateAlerts } from './alerts';
-import { parseMoney } from './money';
+import { formatMoney, parseMoney } from './money';
 import type { Commitment, MonthSnapshot } from './types';
 
 const emi: Commitment = { id: 'l1', kind: 'LOAN', name: 'Home', amount: 20000_00, dueDay: 5, mandatory: true };
@@ -66,10 +66,15 @@ describe('alerts', () => {
   });
 });
 
-describe('parseMoney', () => {
+describe('parseMoney & formatMoney', () => {
   it('parses and rejects', () => {
     expect(parseMoney('1,234.50')).toBe(123450);
     expect(parseMoney('abc')).toBeNull();
     expect(parseMoney('-5')).toBeNull();
+  });
+  it('does not inflate 0-decimal currencies like JPY by 100x', () => {
+    const minor = parseMoney('10000') ?? 0;
+    expect(formatMoney(minor, 'USD', 'en-US')).toBe('$10,000.00');
+    expect(formatMoney(minor, 'JPY', 'en-US')).toBe('¥10,000');
   });
 });

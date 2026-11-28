@@ -33,7 +33,7 @@ flowchart LR
 | Data key | Random 256-bit key held in Android Keystore-backed storage (`expo-secure-store`) and copied to Google Block Store. A 12-word phrase derives a separate key that **wraps** the data key for phrase-only recovery. StrongBox is **not** guaranteed (planned: native wrapper) |
 | PIN | **PBKDF2-SHA256, 210,000 iterations**, 16-byte random salt, constant-time compare; used **only to unlock** (it is not the encryption key); lockout after 5 failed tries is **persisted** and escalates up to 1 hour. **Limitation:** the PIN is an app-level gate, so the data key is not cryptographically bound to it (planned hardening: require device authentication for key use) |
 | Biometrics | `expo-local-authentication` (BIOMETRIC_STRONG), with the PIN as fallback |
-| Auto-lock | Locks when the app returns from the background after more than 2 minutes. (Planned: foreground inactivity timer) |
+| Auto-lock | Locks after 2 minutes of foreground inactivity (touch timer) or when returning from the background after more than 2 minutes |
 | Screen capture | `FLAG_SECURE` on all screens; recents thumbnail blurred |
 | Root | **Not implemented in the MVP.** Planned: Play Integrity API check with a warning |
 | Notifications | Generic text only; notification channel uses private lock-screen visibility |
