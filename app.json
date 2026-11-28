@@ -21,7 +21,7 @@
       "@react-native-firebase/app",
       "@react-native-firebase/auth",
       "@react-native-google-signin/google-signin",
-      ["expo-build-properties", { "android": { "enableProguardInReleaseBuilds": true } }]
+      ["expo-build-properties", { "android": { "enableProguardInReleaseBuilds": true, "kotlinVersion": "1.9.25" } }]
     ]
   }
 }

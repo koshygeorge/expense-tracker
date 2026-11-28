@@ -4,7 +4,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { withAppBuildGradle, withDangerousMod, withMainApplication } = require('expo/config-plugins');
+const { withAppBuildGradle, withDangerousMod, withMainApplication, withProjectBuildGradle } = require('expo/config-plugins');
 
 const BLOCKSTORE_DEP = 'implementation("com.google.android.gms:play-services-auth-blockstore:16.4.0")';
 
@@ -65,6 +65,16 @@ function withBlockStorePackage(config) {
   });
 }
 
+function withKotlinPluginVersion(config) {
+  return withProjectBuildGradle(config, (cfg) => {
+    cfg.modResults.contents = cfg.modResults.contents.replace(
+      "classpath('org.jetbrains.kotlin:kotlin-gradle-plugin')",
+      'classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")'
+    );
+    return cfg;
+  });
+}
+
 module.exports = function withBlockStore(config) {
-  return withBlockStorePackage(withBlockStoreSource(withBlockStoreGradle(config)));
+  return withKotlinPluginVersion(withBlockStorePackage(withBlockStoreSource(withBlockStoreGradle(config))));
 };
