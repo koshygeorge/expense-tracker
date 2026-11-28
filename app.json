@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "MoneyPulse",
+    "slug": "moneypulse",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B1426",
+    "android": {
+      "package": "com.moneypulse.app",
+      "googleServicesFile": "./google-services.json",
+      "allowBackup": true,
+      "permissions": ["USE_BIOMETRIC", "POST_NOTIFICATIONS", "SCHEDULE_EXACT_ALARM"],
+      "blockedPermissions": ["android.permission.READ_SMS", "android.permission.READ_CONTACTS", "android.permission.ACCESS_FINE_LOCATION"]
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-local-authentication",
+      "expo-notifications",
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth",
+      "@react-native-google-signin/google-signin",
+      ["expo-build-properties", { "android": { "enableProguardInReleaseBuilds": true } }]
+    ]
+  }
+}
