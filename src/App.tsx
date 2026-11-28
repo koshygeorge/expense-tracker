@@ -11,7 +11,7 @@ import { RecoveryCodeScreen, UnlockScreen, WelcomeScreen } from './screens/AuthS
 import { HomeScreen, InsightsScreen, PlanScreen, SettingsScreen, SpendScreen } from './screens/MainScreens';
 
 // Public OAuth web client id from your Firebase console (not a secret). See README > Firebase setup.
-const GOOGLE_WEB_CLIENT_ID = 'REPLACE_WITH_YOUR_WEB_CLIENT_ID.apps.googleusercontent.com';
+const GOOGLE_WEB_CLIENT_ID = '764219274500-t5v1m6p3bqsl5ittdmuugi1qb8gpn2ku.apps.googleusercontent.com';
 
 const Tab = createBottomTabNavigator();
 const icon = (g: string) => ({ color }: { color: string }) => <Text style={{ color, fontSize: 20 }}>{g}</Text>;
@@ -47,8 +47,10 @@ export default function App() {
   else if (phase === 'unlock') body = <UnlockScreen />;
   else body = (
     <NavigationContainer theme={theme}>
-      <Tab.Navigator screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.mint, tabBarInactiveTintColor: colors.textDim,
-        tabBarStyle: { height: 64, paddingBottom: 8, paddingTop: 6 }, tabBarLabelStyle: { fontSize: 12 } }}>
+      <Tab.Navigator screenOptions={{
+        headerShown: false, tabBarActiveTintColor: colors.mint, tabBarInactiveTintColor: colors.textDim,
+        tabBarStyle: { height: 64, paddingBottom: 8, paddingTop: 6 }, tabBarLabelStyle: { fontSize: 12 }
+      }}>
         <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarIcon: icon('🏠') }} />
         <Tab.Screen name="Plan" component={PlanScreen} options={{ tabBarIcon: icon('📋') }} />
         <Tab.Screen name="Spend" component={SpendScreen} options={{ tabBarIcon: icon('🛒') }} />
