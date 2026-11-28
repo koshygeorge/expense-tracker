@@ -1,5 +1,5 @@
 import { encryptString, decryptString, hashPin, verifyPin, randomBytes, toB64, fromB64 } from './crypto';
-import { createRecoveryPhrase, keyFromRecoveryPhrase, isValidRecoveryPhrase } from './recovery';
+import { createRecoveryPhrase, createDataKey, wrapDataKey, unwrapDataKey, isValidRecoveryPhrase } from './recovery';
 
 describe('crypto', () => {
   it('round-trips and detects tampering', () => {
@@ -23,14 +23,22 @@ describe('crypto', () => {
 });
 
 describe('recovery', () => {
-  it('same phrase gives same key, works for decrypt', () => {
+  it('wraps the data key so the phrase alone restores it', () => {
     const phrase = createRecoveryPhrase();
     expect(phrase.split(' ')).toHaveLength(12);
     expect(isValidRecoveryPhrase(phrase)).toBe(true);
-    const ct = encryptString(keyFromRecoveryPhrase(phrase), 'secret');
-    expect(decryptString(keyFromRecoveryPhrase('  ' + phrase.toUpperCase() + ' '), ct)).toBe('secret');
+    const dk = createDataKey();
+    const wrapped = wrapDataKey(dk, phrase);
+    expect(unwrapDataKey(wrapped, '  ' + phrase.toUpperCase() + ' ')).toEqual(dk);
+    const ct = encryptString(dk, 'secret');
+    expect(decryptString(unwrapDataKey(wrapped, phrase), ct)).toBe('secret');
+  });
+  it('wrong phrase cannot unwrap', () => {
+    const dk = createDataKey();
+    const wrapped = wrapDataKey(dk, createRecoveryPhrase());
+    expect(() => unwrapDataKey(wrapped, createRecoveryPhrase())).toThrow();
   });
   it('rejects invalid phrase', () => {
-    expect(() => keyFromRecoveryPhrase('apple banana')).toThrow();
+    expect(() => wrapDataKey(createDataKey(), 'apple banana')).toThrow();
   });
 });

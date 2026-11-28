@@ -50,6 +50,7 @@ flowchart LR
 | 11 | [Privacy & compliance](docs/11-privacy-and-compliance.md) | GDPR, DPDP, CCPA, your rights |
 | 12 | [Architecture](docs/12-architecture.md) | How it's built |
 | 13 | [Roadmap](docs/13-roadmap.md) | Build stages and what's next |
+| 14 | [Review findings](docs/14-review-findings.md) | What reviewers found, what is fixed, what is open |
 
 ---
 
@@ -60,13 +61,21 @@ flowchart LR
 - **JDK 17**
 - **Android Studio** (Android SDK, an emulator or a USB-debuggable device)
 
+### One-time setup
+1. **Firebase (free Spark plan):** create a project, add an Android app with package `com.moneypulse.app`, enable **Authentication > Google**, create **Firestore**, and publish [firestore.rules](firestore.rules).
+2. Add your debug and release **SHA-1** fingerprints in Firebase project settings (needed for Google sign-in).
+3. Download `google-services.json` into the project root (copy [google-services.json.example](google-services.json.example) for the shape). It is git-ignored.
+4. Put your **Web client ID** into `GOOGLE_WEB_CLIENT_ID` in [src/App.tsx](src/App.tsx).
+5. **Block Store:** after `expo prebuild`, copy [native/android/MPBlockStoreModule.kt](native/android/MPBlockStoreModule.kt) into `android/app/src/main/java/com/moneypulse/app/blockstore/`, register `MPBlockStorePackage()` in `MainApplication.kt`, and add `implementation("com.google.android.gms:play-services-auth-blockstore:16.4.0")` to `android/app/build.gradle`. Re-do this after `prebuild --clean` (a config plugin is planned).
+
 ### Quick start
 ```bash
-npm install                    # install dependencies
+npm install --legacy-peer-deps # install dependencies
+npm test                       # unit tests (Jest, domain + security)
+npm run typecheck              # TypeScript strict check (tsc --noEmit)
+npm run lint                   # ESLint with security rules
 npx expo prebuild -p android   # generate the native Android project
 npx expo run:android           # build & launch on emulator/device
-npm test                       # unit tests (Jest, domain logic)
-npm run typecheck              # TypeScript strict check (tsc --noEmit)
 ```
 
 ### Project structure
@@ -81,7 +90,9 @@ moneypulse/
 │   ├── state/          # App state stores
 │   ├── theme/          # Design tokens: colors, type, spacing
 │   ├── components/     # Reusable UI parts
-│   └── screens/        # Onboarding, Home, Commitments, Expenses, Charity, Bleed, Settings
+│   └── screens/        # AuthScreens (welcome, passkey, unlock), MainScreens (Home, Plan, Spend, Spikes, Settings)
+├── native/android/     # Block Store bridge (Kotlin)
+├── index.ts, firestore.rules, app.json
 ├── docs/               # This documentation
 └── README.md
 ```

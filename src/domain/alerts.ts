@@ -18,7 +18,7 @@ export function missedCommitments(
   commitments: Commitment[], payments: CommitmentPayment[], month: MonthKey, today: number,
 ): Commitment[] {
   const paid = new Set(payments.filter(p => p.month === month).map(p => p.commitmentId));
-  return commitments.filter(c => c.mandatory && today >= c.dueDay && !paid.has(c.id));
+  return commitments.filter(c => c.mandatory && today > c.dueDay && !paid.has(c.id));
 }
 
 export function evaluateAlerts(args: {

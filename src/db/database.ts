@@ -3,7 +3,7 @@
  * held in the Android Keystore; data never leaves the phone unencrypted.
  */
 import { open, type DB } from '@op-engineering/op-sqlite';
-import { toB64 } from '../security/crypto';
+const toHex = (b: Uint8Array): string => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
 
 let db: DB | null = null;
 
@@ -23,7 +23,7 @@ const SCHEMA = [
 
 export function openDatabase(dataKey: Uint8Array): DB {
   if (db) return db;
-  db = open({ name: 'moneypulse.db', encryptionKey: toB64(dataKey) });
+  db = open({ name: 'moneypulse.db', encryptionKey: `x'${toHex(dataKey)}'` }); // raw 256-bit SQLCipher key
   for (const sql of SCHEMA) db.executeSync(sql);
   return db;
 }
